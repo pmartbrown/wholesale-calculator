@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wholesale Deal Calculator</title>
+<style>
+  :root { --primary: #1a5276; --primary-light: #2980b9; --accent: #27ae60; --accent-dark: #1e8449; --bg: #f4f6f8; --card: #ffffff; --text: #2c3e50; --text-light: #7f8c8d; --border: #dce1e6; --red: #c0392b; --yellow: #f39c12; --green: #27ae60; --input-bg: #f9fafb; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  .container { max-width: 820px; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 1.6rem; font-weight: 700; text-align: center; color: var(--primary); margin-bottom: 4px; }
+  .subtitle { text-align: center; color: var(--text-light); font-size: 0.9rem; margin-bottom: 24px; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 24px; background: var(--border); border-radius: 10px; padding: 4px; }
+  .tab { flex: 1; padding: 12px 16px; text-align: center; font-size: 0.95rem; font-weight: 600; border: none; border-radius: 8px; cursor: pointer; background: transparent; color: var(--text-light); transition: all 0.2s; }
+  .tab.active { background: var(--card); color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  .tab:hover:not(.active) { color: var(--text); }
+  .card { background: var(--card); border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid var(--border); }
+  .card-title { font-size: 1rem; font-weight: 700; color: var(--primary); margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid var(--bg); }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; }
+  label { font-size: 0.8rem; font-weight: 600; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 4px; }
+  .input-wrap { position: relative; display: flex; align-items: center; }
+  .input-wrap .prefix, .input-wrap .suffix { position: absolute; font-size: 0.9rem; color: var(--text-light); pointer-events: none; font-weight: 500; }
+  .input-wrap .prefix { left: 12px; } .input-wrap .suffix { right: 12px; }
+  input[type="number"] { width: 100%; padding: 10px 12px; font-size: 1rem; border: 1.5px solid var(--border); border-radius: 8px; background: var(--input-bg); color: var(--text); transition: border-color 0.2s; -moz-appearance: textfield; }
+  input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+  input[type="number"]:focus { outline: none; border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(41,128,185,0.12); }
+  input.has-prefix { padding-left: 28px; } input.has-suffix { padding-right: 32px; }
+  .hint { font-size: 0.75rem; color: var(--text-light); margin-top: 2px; }
+  .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .result-item { padding: 14px 16px; background: var(--bg); border-radius: 8px; border: 1px solid var(--border); }
+  .result-item.highlight { grid-column: 1 / -1; background: var(--primary); border-color: var(--primary); color: white; }
+  .result-item.highlight .result-label { color: rgba(255,255,255,0.8); }
+  .result-item.highlight .result-value { color: white; font-size: 1.6rem; }
+  .result-item.profit-positive.highlight { background: var(--green); border-color: var(--green); }
+  .result-item.profit-negative.highlight { background: var(--red); border-color: var(--red); }
+  .result-label { font-size: 0.75rem; font-weight: 600; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.03em; }
+  .result-value { font-size: 1.15rem; font-weight: 700; color: var(--text); margin-top: 2px; }
+  .info-box { background: #eaf2f8; border: 1px solid #aed6f1; border-radius: 8px; padding: 14px 16px; margin-bottom: 20px; font-size: 0.85rem; color: var(--primary); line-height: 1.6; }
+  .info-box strong { font-weight: 700; }
+  @media (max-width: 600px) { .form-grid, .results-grid { grid-template-columns: 1fr; } .result-item.highlight { grid-column: 1; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Wholesale Deal Calculator</h1>
+  <p class="subtitle">Estimate your profit on assignment or double-close transactions</p>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('assignment')">Assignment</button>
+    <button class="tab" onclick="switchTab('doubleclose')">Double Close</button>
+  </div>
+  <div id="tab-assignment">
+    <div class="info-box"><strong>Assignment:</strong> You assign your purchase contract to the end buyer. You never take title. Your profit is the assignment fee minus any costs you incur (earnest money is returned at closing).</div>
+    <div class="card"><div class="card-title">Deal Terms</div><div class="form-grid">
+      <div class="form-group"><label>Purchase Price (A→B)</label><div class="input-wrap"><span class="prefix">$</span><input type="number" id="a_purchase" class="has-prefix" value="150000" oninput="calcAssignment()"></div></div>
+      <div class="form-group"><label>Assignment Fee</label><div class="input-wrap"><span class="prefix">$</span><input type="number" id="a_fee" class="has-prefix" value="15000" oninput="calcAssignment()"></div><span class="hint">End buyer pays Purchase + Fee</span></div>
+    </div></div>
+    <div class="card"><div class="card-title">Financing &amp; Costs</div><div class="form-grid">
+      <div class="form-group"><label>Buyer's Lender LTV %</label><div class="input-wrap"><input type="number" id="a_ltv" class="has-suffix" value="80" step="0.5" oninput="calcAssignment()"><span class="suffix">%</span></div><span class="hint">% of end buyer's purchase funded by lender</span></div>
+      <div class="form-group"><label>Earnest Money Deposit</label><div class="input-wrap"><span class="prefix">$</span><input type="number" id="a_emd" class="has-prefix" value="1000" oninput="calcAssignment()"></div><span class="hint">Refunded at closing</span></div>
+      <div class="form-group"><label>Marketing / Finder Costs</label><div class="input-wrap"><span class="prefix">$</span><input type="number" id="a_marketing" class="has-prefix" value="500" oninput="calcAssignment()"></div></div>
+      <div class="form-group"><label>Other Costs</label><div class="input-wrap"><span class="prefix">$</span><input type="number" id="a_other" class="has-prefix" value="0" oninput="calcAssignment()"></div></div>
+    </div></div>
+    <div class="card"><div class="card-title">Results</div><div class="results-grid">
+      <div class="result-item"><div class="result-label">End Buyer Pays</div><div class="result-value" id="a_res_buyer_pays">—</div></div>
+      <div class="result-item"><div class="result-label">Buyer Down Payment</div><div class="result-value" id="a_res_down">—</div></div>
+      <div class="result-item"><div class="result-label">Buyer Loan Amount</div><div class="result-value" id="a_res_loan">—</div></div>
+      <div class="result-item"><div class="result-label">Your Total Costs</div><div class="result-value" id="a_res_costs">—</div></div>
+      <div class="result-item highlight" id="a_res_profit_box"><div class="result-label">Your Net Profit</div><div class="result-value" id="a_res_profit">—</div></div>
+    </div></div>
+  </div>
+  <div id="tab-doubleclose" style="display:none;">
+    <div class="info-box"><strong>Double Close:</strong> You close on the A→B purchase, then immediately sell B→C. You briefly take title, so you have closing costs on both transactions and may need transactional funding for the A→B side.</div>
+    <div class="card"><div class="card-title">Deal Terms</div><div class="form-grid">
+      <div class="form-group"><label>Purchase Price (A→B)</label><div class="input-wrap"><span class="prefix">$</span><input type="number" id="d_purchase" class="has-prefix" value="150000" oninput="calcDouble()"></div></div>
+      <div class="form-group"><label>Sale Price (B→C)</label><div class="input-wrap"><span class="prefix">$</span><input type="number" id="d_sale" class="has-prefix" value="185000" oninput="calcDouble()"></div></div>
+    </div></div>
+    <div class="card"><div class="card-title">Financing</div><div class="form-grid">
+      <div class="form-group"><label>Your Lender LTV % (A→B)</label><div class="input-wrap"><input type="number" id="d_ltv_ab" class="has-suffix" value="80" step="0.5" oninput="calcDouble()"><span class="suffix">%</span></div><span class="hint">% of your A→B purchase funded by lender</span></div>
+      <div class="form-group"><label>End Buyer Lender LTV % (B→C)</label><div class="input-wrap"><input type="number" id="d_ltv_bc" class="has-suffix" value="80" step="0.5" oninput="calcDouble()"><span class="suffix">%</span></div><span class="hint">% of end buyer's purchase funded by lender</span></div>
+    </div></div>
+    <div class="card"><div class="card-title">Closing Costs</div><div class="form-grid">
+      <div class="form-group"><label>Buy-Side Closing Costs (A→B)</label><div class="input-wrap"><input type="number" id="d_cc_buy" class="has-suffix" value="1.5" step="0.1" oninput="calcDouble()"><span class="suffix">%</span></div><span class="hint">% of purchase price</span></div>
+      <div class="form-group"><label>Sell-Side Closing Costs (B→C)</label><div class="input-wrap"><input type="number" id="d_cc_sell" class="has-suffix" value="2.5" step="0.1" oninput="calcDouble()"><span class="suffix">%</span></div><span class="hint">% of sale price</span></div>
+    </div></div>
+    <div class="card"><div class="card-title">Transactional Funding</div><div class="form-grid">
+      <div class="form-group"><label>Transactional Funding Rate</label><div class="input-wrap"><input type="number" id="d_tf_rate" class="has-suffix" value="2.0" step="0.1" oninput="calcDouble()"><span class="suffix">%</span></div><span class="hint">% of the funded amount (your down-payment gap)</span></div>
+      <div class="form-group"><label>Earnest Money Deposit</label><div class="input-wrap"><span class="prefix">$</span><input type="number" id="d_emd" class="has-prefix" value="2000" oninput="calcDouble()"></div><span class="hint">Applied toward purchase</span></div>
+      <div class="form-group"><label>Other Costs</label><div class="input-wrap"><span class="prefix">$</span><input type="number" id="d_other" class="has-prefix" value="0" oninput="calcDouble()"></div></div>
+    </div></div>
+    <div class="card"><div class="card-title">Results</div><div class="results-grid">
+      <div class="result-item"><div class="result-label">Gross Spread</div><div class="result-value" id="d_res_spread">—</div></div>
+      <div class="result-item"><div class="result-label">Your Loan (A→B)</div><div class="result-value" id="d_res_loan_ab">—</div></div>
+      <div class="result-item"><div class="result-label">Your Down Payment (A→B)</div><div class="result-value" id="d_res_down_ab">—</div></div>
+      <div class="result-item"><div class="result-label">Buyer Loan (B→C)</div><div class="result-value" id="d_res_loan_bc">—</div></div>
+      <div class="result-item"><div class="result-label">Buy-Side Closing Costs</div><div class="result-value" id="d_res_cc_buy">—</div></div>
+      <div class="result-item"><div class="result-label">Sell-Side Closing Costs</div><div class="result-value" id="d_res_cc_sell">—</div></div>
+      <div class="result-item"><div class="result-label">Transactional Funding Cost</div><div class="result-value" id="d_res_tf">—</div></div>
+      <div class="result-item"><div class="result-label">Total Costs</div><div class="result-value" id="d_res_total_costs">—</div></div>
+      <div class="result-item highlight" id="d_res_profit_box"><div class="result-label">Your Net Profit</div><div class="result-value" id="d_res_profit">—</div></div>
+    </div></div>
+  </div>
+</div>
+<script>
+  function $(id){return document.getElementById(id)}
+  function val(id){return parseFloat($(id).value)||0}
+  function fmt(n){return '$'+n.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0})}
+  function switchTab(tab){const tabs=document.querySelectorAll('.tab');tabs[0].classList.toggle('active',tab==='assignment');tabs[1].classList.toggle('active',tab==='doubleclose');$('tab-assignment').style.display=tab==='assignment'?'block':'none';$('tab-doubleclose').style.display=tab==='doubleclose'?'block':'none'}
+  function calcAssignment(){const purchase=val('a_purchase');const fee=val('a_fee');const ltv=val('a_ltv')/100;const marketing=val('a_marketing');const other=val('a_other');const buyerPays=purchase+fee;const loanAmt=buyerPays*ltv;const downPayment=buyerPays-loanAmt;const totalCosts=marketing+other;const netProfit=fee-totalCosts;$('a_res_buyer_pays').textContent=fmt(buyerPays);$('a_res_down').textContent=fmt(downPayment);$('a_res_loan').textContent=fmt(loanAmt);$('a_res_costs').textContent=fmt(totalCosts);$('a_res_profit').textContent=fmt(netProfit);const box=$('a_res_profit_box');box.classList.toggle('profit-positive',netProfit>=0);box.classList.toggle('profit-negative',netProfit<0)}
+  function calcDouble(){const purchase=val('d_purchase');const sale=val('d_sale');const ltvAB=val('d_ltv_ab')/100;const ltvBC=val('d_ltv_bc')/100;const ccBuyPct=val('d_cc_buy')/100;const ccSellPct=val('d_cc_sell')/100;const tfRate=val('d_tf_rate')/100;const emd=val('d_emd');const other=val('d_other');const grossSpread=sale-purchase;const loanAB=purchase*ltvAB;const downAB=purchase-loanAB;const ccBuy=purchase*ccBuyPct;const loanBC=sale*ltvBC;const ccSell=sale*ccSellPct;const cashNeededAB=Math.max(0,downAB+ccBuy-emd);const tfCost=cashNeededAB*tfRate;const totalCosts=ccBuy+ccSell+tfCost+other;const netProfit=grossSpread-totalCosts;$('d_res_spread').textContent=fmt(grossSpread);$('d_res_loan_ab').textContent=fmt(loanAB);$('d_res_down_ab').textContent=fmt(downAB);$('d_res_loan_bc').textContent=fmt(loanBC);$('d_res_cc_buy').textContent=fmt(ccBuy);$('d_res_cc_sell').textContent=fmt(ccSell);$('d_res_tf').textContent=fmt(tfCost);$('d_res_total_costs').textContent=fmt(totalCosts);$('d_res_profit').textContent=fmt(netProfit);const box=$('d_res_profit_box');box.classList.toggle('profit-positive',netProfit>=0);box.classList.toggle('profit-negative',netProfit<0)}
+  calcAssignment();calcDouble();
+</script>
+</body>
+</html>
