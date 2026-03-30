@@ -39,6 +39,17 @@
   .result-value { font-size: 1.15rem; font-weight: 700; color: var(--text); margin-top: 2px; }
   .info-box { background: #eaf2f8; border: 1px solid #aed6f1; border-radius: 8px; padding: 14px 16px; margin-bottom: 20px; font-size: 0.85rem; color: var(--primary); line-height: 1.6; }
   .info-box strong { font-weight: 700; }
+  .flow-table { width: 100%; border-collapse: collapse; }
+  .flow-table td { padding: 6px 0; font-size: 0.9rem; }
+  .flow-table td:first-child { color: var(--text-light); }
+  .flow-table td:last-child { text-align: right; font-weight: 600; color: var(--text); }
+  .flow-table tr.section-header td { padding-top: 14px; padding-bottom: 4px; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border); }
+  .flow-table tr.section-header td:first-child { color: var(--text); }
+  .flow-table tr.total-row td { padding-top: 10px; font-weight: 700; font-size: 1rem; border-top: 2px solid var(--border); }
+  .flow-table tr.total-row td:first-child { color: var(--text); }
+  .flow-in td:last-child { color: var(--green); }
+  .flow-out td:last-child { color: var(--red); }
+  .error-banner { background: #fdedec; border: 1.5px solid var(--red); border-radius: 8px; padding: 14px 16px; margin-bottom: 20px; font-size: 0.9rem; color: var(--red); font-weight: 600; display: none; }
   @media (max-width: 600px) { .form-grid, .results-grid { grid-template-columns: 1fr; } .result-item.highlight { grid-column: 1; } }
 </style>
 </head>
@@ -71,7 +82,7 @@
     </div></div>
   </div>
   <div id="tab-doubleclose" style="display:none;">
-    <div class="info-box"><strong>Double Close:</strong> You close on the A→B purchase, then immediately sell B→C. You briefly take title, so you have closing costs on both transactions and a lender origination fee on the A→B side.</div>
+    <div class="info-box"><strong>Double Close:</strong> You close on the A→B purchase, then immediately sell B→C. You briefly take title. The B→C closing proceeds must cover the A→B loan payoff, origination fee, closing costs, and your reimbursements.</div>
     <div class="card"><div class="card-title">Deal Terms</div><div class="form-grid">
       <div class="form-group"><label>Purchase Price (A→B)</label><div class="input-wrap"><span class="prefix">$</span><input type="number" id="d_purchase" class="has-prefix" value="150000" oninput="calcDouble()"></div></div>
       <div class="form-group"><label>Sale Price (B→C)</label><div class="input-wrap"><span class="prefix">$</span><input type="number" id="d_sale" class="has-prefix" value="185000" oninput="calcDouble()"></div></div>
@@ -89,26 +100,51 @@
       <div class="form-group"><label>Earnest Money Deposit</label><div class="input-wrap"><span class="prefix">$</span><input type="number" id="d_emd" class="has-prefix" value="2000" oninput="calcDouble()"></div><span class="hint">Applied toward purchase</span></div>
       <div class="form-group"><label>Other Costs</label><div class="input-wrap"><span class="prefix">$</span><input type="number" id="d_other" class="has-prefix" value="0" oninput="calcDouble()"></div></div>
     </div></div>
-    <div class="card"><div class="card-title">Results</div><div class="results-grid">
-      <div class="result-item"><div class="result-label">Gross Spread</div><div class="result-value" id="d_res_spread">—</div></div>
-      <div class="result-item"><div class="result-label">Your Loan (A→B)</div><div class="result-value" id="d_res_loan_ab">—</div></div>
-      <div class="result-item"><div class="result-label">Your Down Payment (A→B)</div><div class="result-value" id="d_res_down_ab">—</div></div>
-      <div class="result-item"><div class="result-label">Buyer Loan (B→C)</div><div class="result-value" id="d_res_loan_bc">—</div></div>
-      <div class="result-item"><div class="result-label">Buy-Side Closing Costs</div><div class="result-value" id="d_res_cc_buy">—</div></div>
-      <div class="result-item"><div class="result-label">Sell-Side Closing Costs</div><div class="result-value" id="d_res_cc_sell">—</div></div>
-      <div class="result-item"><div class="result-label">Lender Origination Fee</div><div class="result-value" id="d_res_tf">—</div></div>
-      <div class="result-item"><div class="result-label">Total Costs</div><div class="result-value" id="d_res_total_costs">—</div></div>
-      <div class="result-item highlight" id="d_res_profit_box"><div class="result-label">Your Net Profit</div><div class="result-value" id="d_res_profit">—</div></div>
+    <div class="error-banner" id="d_error">—</div>
+    <div class="card"><div class="card-title">A→B Closing (You Buy from Seller)</div>
+      <table class="flow-table">
+        <tr class="section-header"><td colspan="2">Sources of Funds (Money In)</td></tr>
+        <tr class="flow-in"><td>A→B Lender Loan</td><td id="d_ab_in_loan">—</td></tr>
+        <tr class="flow-in"><td>Your Down Payment</td><td id="d_ab_in_down">—</td></tr>
+        <tr class="flow-in"><td>EMD (previously deposited)</td><td id="d_ab_in_emd">—</td></tr>
+        <tr class="total-row"><td>Total Sources</td><td id="d_ab_in_total">—</td></tr>
+        <tr class="section-header"><td colspan="2">Uses of Funds (Money Out)</td></tr>
+        <tr class="flow-out"><td>Purchase Price to Seller</td><td id="d_ab_out_price">—</td></tr>
+        <tr class="flow-out"><td>Buy-Side Closing Costs</td><td id="d_ab_out_cc">—</td></tr>
+        <tr class="flow-out"><td>Lender Origination Fee</td><td id="d_ab_out_orig">—</td></tr>
+        <tr class="total-row"><td>Total Uses</td><td id="d_ab_out_total">—</td></tr>
+      </table>
+    </div>
+    <div class="card"><div class="card-title">B→C Closing (You Sell to End Buyer)</div>
+      <table class="flow-table">
+        <tr class="section-header"><td colspan="2">Sources of Funds (Money In)</td></tr>
+        <tr class="flow-in"><td>End Buyer's Lender Loan</td><td id="d_bc_in_loan">—</td></tr>
+        <tr class="flow-in"><td>End Buyer's Down Payment</td><td id="d_bc_in_down">—</td></tr>
+        <tr class="total-row"><td>Total Sources</td><td id="d_bc_in_total">—</td></tr>
+        <tr class="section-header"><td colspan="2">Uses of Funds (Money Out)</td></tr>
+        <tr class="flow-out"><td>Pay Off A→B Loan</td><td id="d_bc_out_loan">—</td></tr>
+        <tr class="flow-out"><td>Sell-Side Closing Costs</td><td id="d_bc_out_cc">—</td></tr>
+        <tr class="flow-out"><td>Reimburse Origination Fee</td><td id="d_bc_out_orig">—</td></tr>
+        <tr class="flow-out"><td>Reimburse Your Down Payment</td><td id="d_bc_out_down">—</td></tr>
+        <tr class="flow-out"><td>Reimburse EMD</td><td id="d_bc_out_emd">—</td></tr>
+        <tr class="flow-out" id="d_bc_out_other_row"><td>Other Costs</td><td id="d_bc_out_other">—</td></tr>
+        <tr class="total-row"><td>Total Uses</td><td id="d_bc_out_total">—</td></tr>
+      </table>
+    </div>
+    <div class="card"><div class="card-title">Net Result</div><div class="results-grid">
+      <div class="result-item"><div class="result-label">Gross Spread (B→C minus A→B)</div><div class="result-value" id="d_res_spread">—</div></div>
+      <div class="result-item"><div class="result-label">Total Transaction Costs</div><div class="result-value" id="d_res_total_costs">—</div></div>
+      <div class="result-item highlight" id="d_res_profit_box"><div class="result-label">Net Proceeds to You</div><div class="result-value" id="d_res_profit">—</div></div>
     </div></div>
   </div>
 </div>
 <script>
-  function $(id){return document.getElementById(id)}
-  function val(id){return parseFloat($(id).value)||0}
+  function $$(id){return document.getElementById(id)}
+  function val(id){return parseFloat($$(id).value)||0}
   function fmt(n){return '$'+n.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0})}
-  function switchTab(tab){const tabs=document.querySelectorAll('.tab');tabs[0].classList.toggle('active',tab==='assignment');tabs[1].classList.toggle('active',tab==='doubleclose');$('tab-assignment').style.display=tab==='assignment'?'block':'none';$('tab-doubleclose').style.display=tab==='doubleclose'?'block':'none'}
-  function calcAssignment(){const purchase=val('a_purchase');const fee=val('a_fee');const ltv=val('a_ltv')/100;const marketing=val('a_marketing');const other=val('a_other');const buyerPays=purchase+fee;const loanAmt=buyerPays*ltv;const downPayment=buyerPays-loanAmt;const totalCosts=marketing+other;const netProfit=fee-totalCosts;$('a_res_buyer_pays').textContent=fmt(buyerPays);$('a_res_down').textContent=fmt(downPayment);$('a_res_loan').textContent=fmt(loanAmt);$('a_res_costs').textContent=fmt(totalCosts);$('a_res_profit').textContent=fmt(netProfit);const box=$('a_res_profit_box');box.classList.toggle('profit-positive',netProfit>=0);box.classList.toggle('profit-negative',netProfit<0)}
-  function calcDouble(){const purchase=val('d_purchase');const sale=val('d_sale');const ltvAB=val('d_ltv_ab')/100;const ltvBC=val('d_ltv_bc')/100;const ccBuyPct=val('d_cc_buy')/100;const ccSellPct=val('d_cc_sell')/100;const tfRate=val('d_tf_rate')/100;const emd=val('d_emd');const other=val('d_other');const grossSpread=sale-purchase;const loanAB=purchase*ltvAB;const downAB=purchase-loanAB;const ccBuy=purchase*ccBuyPct;const loanBC=sale*ltvBC;const ccSell=sale*ccSellPct;const tfCost=loanAB*tfRate;const totalCosts=ccBuy+ccSell+tfCost+other;const netProfit=grossSpread-totalCosts;$('d_res_spread').textContent=fmt(grossSpread);$('d_res_loan_ab').textContent=fmt(loanAB);$('d_res_down_ab').textContent=fmt(downAB);$('d_res_loan_bc').textContent=fmt(loanBC);$('d_res_cc_buy').textContent=fmt(ccBuy);$('d_res_cc_sell').textContent=fmt(ccSell);$('d_res_tf').textContent=fmt(tfCost);$('d_res_total_costs').textContent=fmt(totalCosts);$('d_res_profit').textContent=fmt(netProfit);const box=$('d_res_profit_box');box.classList.toggle('profit-positive',netProfit>=0);box.classList.toggle('profit-negative',netProfit<0)}
+  function switchTab(tab){var tabs=document.querySelectorAll('.tab');tabs[0].classList.toggle('active',tab==='assignment');tabs[1].classList.toggle('active',tab==='doubleclose');$$('tab-assignment').style.display=tab==='assignment'?'block':'none';$$('tab-doubleclose').style.display=tab==='doubleclose'?'block':'none'}
+  function calcAssignment(){var purchase=val('a_purchase');var fee=val('a_fee');var ltv=val('a_ltv')/100;var marketing=val('a_marketing');var other=val('a_other');var buyerPays=purchase+fee;var loanAmt=buyerPays*ltv;var downPayment=buyerPays-loanAmt;var totalCosts=marketing+other;var netProfit=fee-totalCosts;$$('a_res_buyer_pays').textContent=fmt(buyerPays);$$('a_res_down').textContent=fmt(downPayment);$$('a_res_loan').textContent=fmt(loanAmt);$$('a_res_costs').textContent=fmt(totalCosts);$$('a_res_profit').textContent=fmt(netProfit);var box=$$('a_res_profit_box');box.classList.toggle('profit-positive',netProfit>=0);box.classList.toggle('profit-negative',netProfit<0)}
+  function calcDouble(){var purchase=val('d_purchase');var sale=val('d_sale');var ltvAB=val('d_ltv_ab')/100;var ltvBC=val('d_ltv_bc')/100;var ccBuyPct=val('d_cc_buy')/100;var ccSellPct=val('d_cc_sell')/100;var tfRate=val('d_tf_rate')/100;var emd=val('d_emd');var other=val('d_other');var loanAB=purchase*ltvAB;var downAB=purchase-loanAB;var ccBuy=purchase*ccBuyPct;var origFee=loanAB*tfRate;var abSourcesTotal=loanAB+downAB+emd;var abUsesTotal=purchase+ccBuy+origFee;var loanBC=sale*ltvBC;var downBC=sale-loanBC;var ccSell=sale*ccSellPct;var bcSourcesTotal=loanBC+downBC;var bcUsesTotal=loanAB+ccSell+origFee+downAB+emd+other;var grossSpread=sale-purchase;var totalCosts=ccBuy+ccSell+origFee+other;var netProfit=grossSpread-totalCosts;var bcShortfall=bcUsesTotal-bcSourcesTotal;var errorEl=$$('d_error');if(bcShortfall>0){var minSale=purchase+totalCosts;errorEl.style.display='block';errorEl.innerHTML='\u26a0 B\u2192C closing cannot fund all obligations. Shortfall: <strong>'+fmt(bcShortfall)+'</strong>. Increase B\u2192C sale price to at least <strong>'+fmt(Math.ceil(minSale))+'</strong>, or reduce costs.'}else{errorEl.style.display='none'}$$('d_ab_in_loan').textContent=fmt(loanAB);$$('d_ab_in_down').textContent=fmt(downAB);$$('d_ab_in_emd').textContent=fmt(emd);$$('d_ab_in_total').textContent=fmt(abSourcesTotal);$$('d_ab_out_price').textContent=fmt(purchase);$$('d_ab_out_cc').textContent=fmt(ccBuy);$$('d_ab_out_orig').textContent=fmt(origFee);$$('d_ab_out_total').textContent=fmt(abUsesTotal);$$('d_bc_in_loan').textContent=fmt(loanBC);$$('d_bc_in_down').textContent=fmt(downBC);$$('d_bc_in_total').textContent=fmt(bcSourcesTotal);$$('d_bc_out_loan').textContent=fmt(loanAB);$$('d_bc_out_cc').textContent=fmt(ccSell);$$('d_bc_out_orig').textContent=fmt(origFee);$$('d_bc_out_down').textContent=fmt(downAB);$$('d_bc_out_emd').textContent=fmt(emd);$$('d_bc_out_other').textContent=fmt(other);$$('d_bc_out_other_row').style.display=other>0?'':'none';$$('d_bc_out_total').textContent=fmt(bcUsesTotal);$$('d_res_spread').textContent=fmt(grossSpread);$$('d_res_total_costs').textContent=fmt(totalCosts);$$('d_res_profit').textContent=fmt(netProfit);var box=$$('d_res_profit_box');box.classList.toggle('profit-positive',netProfit>=0);box.classList.toggle('profit-negative',netProfit<0)}
   calcAssignment();calcDouble();
 </script>
 </body>
