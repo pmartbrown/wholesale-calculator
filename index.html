@@ -71,21 +71,21 @@
     </div></div>
   </div>
   <div id="tab-doubleclose" style="display:none;">
-    <div class="info-box"><strong>Double Close:</strong> You close on the A→B purchase, then immediately sell B→C. You briefly take title, so you have closing costs on both transactions and may need transactional funding for the A→B side.</div>
+    <div class="info-box"><strong>Double Close:</strong> You close on the A→B purchase, then immediately sell B→C. You briefly take title, so you have closing costs on both transactions and a lender origination fee on the A→B side.</div>
     <div class="card"><div class="card-title">Deal Terms</div><div class="form-grid">
       <div class="form-group"><label>Purchase Price (A→B)</label><div class="input-wrap"><span class="prefix">$</span><input type="number" id="d_purchase" class="has-prefix" value="150000" oninput="calcDouble()"></div></div>
       <div class="form-group"><label>Sale Price (B→C)</label><div class="input-wrap"><span class="prefix">$</span><input type="number" id="d_sale" class="has-prefix" value="185000" oninput="calcDouble()"></div></div>
     </div></div>
     <div class="card"><div class="card-title">Financing</div><div class="form-grid">
-      <div class="form-group"><label>Your Lender LTV % (A→B)</label><div class="input-wrap"><input type="number" id="d_ltv_ab" class="has-suffix" value="80" step="0.5" oninput="calcDouble()"><span class="suffix">%</span></div><span class="hint">% of your A→B purchase funded by lender</span></div>
+      <div class="form-group"><label>Your Lender LTV % (A→B)</label><div class="input-wrap"><input type="number" id="d_ltv_ab" class="has-suffix" value="100" step="0.5" oninput="calcDouble()"><span class="suffix">%</span></div><span class="hint">% of your A→B purchase funded by lender</span></div>
       <div class="form-group"><label>End Buyer Lender LTV % (B→C)</label><div class="input-wrap"><input type="number" id="d_ltv_bc" class="has-suffix" value="80" step="0.5" oninput="calcDouble()"><span class="suffix">%</span></div><span class="hint">% of end buyer's purchase funded by lender</span></div>
     </div></div>
     <div class="card"><div class="card-title">Closing Costs</div><div class="form-grid">
       <div class="form-group"><label>Buy-Side Closing Costs (A→B)</label><div class="input-wrap"><input type="number" id="d_cc_buy" class="has-suffix" value="1.5" step="0.1" oninput="calcDouble()"><span class="suffix">%</span></div><span class="hint">% of purchase price</span></div>
       <div class="form-group"><label>Sell-Side Closing Costs (B→C)</label><div class="input-wrap"><input type="number" id="d_cc_sell" class="has-suffix" value="2.5" step="0.1" oninput="calcDouble()"><span class="suffix">%</span></div><span class="hint">% of sale price</span></div>
     </div></div>
-    <div class="card"><div class="card-title">Transactional Funding</div><div class="form-grid">
-      <div class="form-group"><label>Transactional Funding Rate</label><div class="input-wrap"><input type="number" id="d_tf_rate" class="has-suffix" value="2.0" step="0.1" oninput="calcDouble()"><span class="suffix">%</span></div><span class="hint">% of the funded amount (your down-payment gap)</span></div>
+    <div class="card"><div class="card-title">Lender Fees</div><div class="form-grid">
+      <div class="form-group"><label>Lender Origination Fee</label><div class="input-wrap"><input type="number" id="d_tf_rate" class="has-suffix" value="2.0" step="0.1" oninput="calcDouble()"><span class="suffix">%</span></div><span class="hint">% of the A→B loan amount</span></div>
       <div class="form-group"><label>Earnest Money Deposit</label><div class="input-wrap"><span class="prefix">$</span><input type="number" id="d_emd" class="has-prefix" value="2000" oninput="calcDouble()"></div><span class="hint">Applied toward purchase</span></div>
       <div class="form-group"><label>Other Costs</label><div class="input-wrap"><span class="prefix">$</span><input type="number" id="d_other" class="has-prefix" value="0" oninput="calcDouble()"></div></div>
     </div></div>
@@ -96,7 +96,7 @@
       <div class="result-item"><div class="result-label">Buyer Loan (B→C)</div><div class="result-value" id="d_res_loan_bc">—</div></div>
       <div class="result-item"><div class="result-label">Buy-Side Closing Costs</div><div class="result-value" id="d_res_cc_buy">—</div></div>
       <div class="result-item"><div class="result-label">Sell-Side Closing Costs</div><div class="result-value" id="d_res_cc_sell">—</div></div>
-      <div class="result-item"><div class="result-label">Transactional Funding Cost</div><div class="result-value" id="d_res_tf">—</div></div>
+      <div class="result-item"><div class="result-label">Lender Origination Fee</div><div class="result-value" id="d_res_tf">—</div></div>
       <div class="result-item"><div class="result-label">Total Costs</div><div class="result-value" id="d_res_total_costs">—</div></div>
       <div class="result-item highlight" id="d_res_profit_box"><div class="result-label">Your Net Profit</div><div class="result-value" id="d_res_profit">—</div></div>
     </div></div>
@@ -108,7 +108,7 @@
   function fmt(n){return '$'+n.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0})}
   function switchTab(tab){const tabs=document.querySelectorAll('.tab');tabs[0].classList.toggle('active',tab==='assignment');tabs[1].classList.toggle('active',tab==='doubleclose');$('tab-assignment').style.display=tab==='assignment'?'block':'none';$('tab-doubleclose').style.display=tab==='doubleclose'?'block':'none'}
   function calcAssignment(){const purchase=val('a_purchase');const fee=val('a_fee');const ltv=val('a_ltv')/100;const marketing=val('a_marketing');const other=val('a_other');const buyerPays=purchase+fee;const loanAmt=buyerPays*ltv;const downPayment=buyerPays-loanAmt;const totalCosts=marketing+other;const netProfit=fee-totalCosts;$('a_res_buyer_pays').textContent=fmt(buyerPays);$('a_res_down').textContent=fmt(downPayment);$('a_res_loan').textContent=fmt(loanAmt);$('a_res_costs').textContent=fmt(totalCosts);$('a_res_profit').textContent=fmt(netProfit);const box=$('a_res_profit_box');box.classList.toggle('profit-positive',netProfit>=0);box.classList.toggle('profit-negative',netProfit<0)}
-  function calcDouble(){const purchase=val('d_purchase');const sale=val('d_sale');const ltvAB=val('d_ltv_ab')/100;const ltvBC=val('d_ltv_bc')/100;const ccBuyPct=val('d_cc_buy')/100;const ccSellPct=val('d_cc_sell')/100;const tfRate=val('d_tf_rate')/100;const emd=val('d_emd');const other=val('d_other');const grossSpread=sale-purchase;const loanAB=purchase*ltvAB;const downAB=purchase-loanAB;const ccBuy=purchase*ccBuyPct;const loanBC=sale*ltvBC;const ccSell=sale*ccSellPct;const cashNeededAB=Math.max(0,downAB+ccBuy-emd);const tfCost=cashNeededAB*tfRate;const totalCosts=ccBuy+ccSell+tfCost+other;const netProfit=grossSpread-totalCosts;$('d_res_spread').textContent=fmt(grossSpread);$('d_res_loan_ab').textContent=fmt(loanAB);$('d_res_down_ab').textContent=fmt(downAB);$('d_res_loan_bc').textContent=fmt(loanBC);$('d_res_cc_buy').textContent=fmt(ccBuy);$('d_res_cc_sell').textContent=fmt(ccSell);$('d_res_tf').textContent=fmt(tfCost);$('d_res_total_costs').textContent=fmt(totalCosts);$('d_res_profit').textContent=fmt(netProfit);const box=$('d_res_profit_box');box.classList.toggle('profit-positive',netProfit>=0);box.classList.toggle('profit-negative',netProfit<0)}
+  function calcDouble(){const purchase=val('d_purchase');const sale=val('d_sale');const ltvAB=val('d_ltv_ab')/100;const ltvBC=val('d_ltv_bc')/100;const ccBuyPct=val('d_cc_buy')/100;const ccSellPct=val('d_cc_sell')/100;const tfRate=val('d_tf_rate')/100;const emd=val('d_emd');const other=val('d_other');const grossSpread=sale-purchase;const loanAB=purchase*ltvAB;const downAB=purchase-loanAB;const ccBuy=purchase*ccBuyPct;const loanBC=sale*ltvBC;const ccSell=sale*ccSellPct;const tfCost=loanAB*tfRate;const totalCosts=ccBuy+ccSell+tfCost+other;const netProfit=grossSpread-totalCosts;$('d_res_spread').textContent=fmt(grossSpread);$('d_res_loan_ab').textContent=fmt(loanAB);$('d_res_down_ab').textContent=fmt(downAB);$('d_res_loan_bc').textContent=fmt(loanBC);$('d_res_cc_buy').textContent=fmt(ccBuy);$('d_res_cc_sell').textContent=fmt(ccSell);$('d_res_tf').textContent=fmt(tfCost);$('d_res_total_costs').textContent=fmt(totalCosts);$('d_res_profit').textContent=fmt(netProfit);const box=$('d_res_profit_box');box.classList.toggle('profit-positive',netProfit>=0);box.classList.toggle('profit-negative',netProfit<0)}
   calcAssignment();calcDouble();
 </script>
 </body>
